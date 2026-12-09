@@ -24,6 +24,14 @@ jobs:
           test -f hotel-booking-P04-P12c-Java/pom.xml
           test -f hotel-booking-P04-P12c-Java/P04/pom.xml
 
+      - name: Apply verified Java compile fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .github/portfolio-overlays/QueuedNotificationSender.java hotel-booking-P04-P12c-Java/src/main/java/hotelbooking/notifications/internal/
+          cp .github/portfolio-overlays/OutboxStreamConsumer.java hotel-booking-P04-P12c-Java/src/main/java/hotelbooking/notifications/internal/
+          tar -cJf /tmp/p04-p12c/P04-P12c-Java-fixed.tar.xz hotel-booking-P04-P12c-Java
+
       - name: Set up Java 21 and Maven cache
         uses: actions/setup-java@v5
         with:
@@ -46,13 +54,13 @@ jobs:
         working-directory: hotel-booking-P04-P12c-Java
         run: docker compose config --quiet
 
-      - name: Upload restored source portfolio
+      - name: Upload restored and patched source portfolio
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: P04-P12c-Java-Portfolio
           path: |
-            /tmp/p04-p12c/P04-P12c-Java.tar.xz
+            /tmp/p04-p12c/P04-P12c-Java-fixed.tar.xz
             hotel-booking-P04-P12c-Java/
           if-no-files-found: warn
           retention-days: 30
