@@ -1,0 +1,27 @@
+name: P04-P12c Java portfolio CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Extract portfolio
+        run: tar -xJf P04-P12c-Java.tar.xz
+      - name: Test P04 reference implementation
+        working-directory: hotel-booking-P04-P12c-Java
+        run: mvn -B -f P04/pom.xml test
+      - name: Test modular application
+        working-directory: hotel-booking-P04-P12c-Java
+        run: mvn -B test
+      - name: Validate Docker Compose
+        working-directory: hotel-booking-P04-P12c-Java
+        run: docker compose config --quiet
