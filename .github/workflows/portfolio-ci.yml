@@ -24,12 +24,13 @@ jobs:
           test -f hotel-booking-P04-P12c-Java/pom.xml
           test -f hotel-booking-P04-P12c-Java/P04/pom.xml
 
-      - name: Apply verified Java compile fixes
+      - name: Apply verified Java and test fixes
         shell: bash
         run: |
           set -euo pipefail
           cp .github/portfolio-overlays/QueuedNotificationSender.java hotel-booking-P04-P12c-Java/src/main/java/hotelbooking/notifications/internal/
           cp .github/portfolio-overlays/OutboxStreamConsumer.java hotel-booking-P04-P12c-Java/src/main/java/hotelbooking/notifications/internal/
+          cp .github/portfolio-overlays/BoundedQueueTest.java hotel-booking-P04-P12c-Java/src/test/java/hotelbooking/notifications/
           tar -cJf /tmp/p04-p12c/P04-P12c-Java-fixed.tar.xz hotel-booking-P04-P12c-Java
 
       - name: Set up Java 21 and Maven cache
