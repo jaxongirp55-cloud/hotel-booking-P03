@@ -1,22 +1,18 @@
 # P04–P12c Java Portfolio
 
-This repository now includes the complete source archive for the Advanced Software Design & Architecture practices P04–P12c.
+This repository contains the Java project archive for practices P04 through P12c.
 
-## Download and extract
+## Download the project
 
-Download **P04-P12c-Java.tar.xz** from the repository root. On Windows PowerShell or a terminal with bsdtar/7-Zip available:
+The repository stores the verified archive in small text segments under `.github/portfolio-archive/`. The CI workflow joins the segments, checks the archive SHA-256, extracts it, and publishes the reconstructed source as a GitHub Actions artifact named **P04-P12c-Java-Portfolio**.
 
-```powershell
-tar -xf .\P04-P12c-Java.tar.xz
-```
-
-This extracts the `hotel-booking-P04-P12c-Java/` project folder.
+Open **Actions → P04-P12c Java portfolio CI → latest run → Artifacts** and download the artifact after the workflow has completed. The artifact includes the source folder and the original `.tar.xz` archive.
 
 ## Included practices
 
-- P04: SOLID refactoring, interfaces, 8 characterization tests.
+- P04: SOLID refactoring, interfaces, characterization tests.
 - P05: Rooms, Reservations, Payments and Notifications contexts.
-- P06: Modular monolith, module contracts and ArchUnit boundary tests.
+- P06: Modular monolith, module contracts and architecture tests.
 - P07: Spring Boot REST API and PostgreSQL.
 - P08: Redis cache-aside and invalidation experiment.
 - P09: Database concurrency protection and overlap constraint.
@@ -28,7 +24,7 @@ This extracts the `hotel-booking-P04-P12c-Java/` project folder.
 
 ## Build and test
 
-Inside the extracted folder:
+From the extracted `hotel-booking-P04-P12c-Java` folder:
 
 ```powershell
 mvn -f P04/pom.xml test
@@ -37,6 +33,8 @@ docker compose config --quiet
 docker compose up -d db replica payments redis
 ```
 
-The main application listens on `http://localhost:5080`.
+The main API is configured for `http://localhost:5080`.
 
-**Verification boundary:** P04 production Java sources and its normal/race demo were compiled and run with Java 21. The full Maven/JUnit suite and Docker-backed PostgreSQL/Redis integration were not run in the assembly environment because Maven and Docker were unavailable there. The GitHub Actions workflow in `.github/workflows/portfolio-ci.yml` runs the available build/test checks after this push.
+## Verification status
+
+The initial CI run failed before any Maven test started because Maven caching was configured before the archive was extracted. The updated workflow restores and verifies the archive before running `setup-java`. Full Maven/JUnit and Docker-backed integration results must be read from the latest Actions run; they are not claimed as passing until GitHub reports success.

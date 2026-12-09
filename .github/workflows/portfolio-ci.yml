@@ -1,27 +1,58 @@
 name: P04-P12c Java portfolio CI
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore and verify portfolio archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/p04-p12c
+          cat .github/portfolio-archive/*.b64 | tr -d '[:space:]' | base64 --decode > /tmp/p04-p12c/P04-P12c-Java.tar.xz
+          echo "e9484a3fe17f75a8f3b3b2a936a4e551452b908be78c2fff6819e3d7a5e44175  /tmp/p04-p12c/P04-P12c-Java.tar.xz" | sha256sum --check
+          tar -xJf /tmp/p04-p12c/P04-P12c-Java.tar.xz
+          test -f hotel-booking-P04-P12c-Java/pom.xml
+          test -f hotel-booking-P04-P12c-Java/P04/pom.xml
+
+      - name: Set up Java 21 and Maven cache
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Extract portfolio
-        run: tar -xJf P04-P12c-Java.tar.xz
+          cache-dependency-path: |
+            hotel-booking-P04-P12c-Java/pom.xml
+            hotel-booking-P04-P12c-Java/P04/pom.xml
+
       - name: Test P04 reference implementation
         working-directory: hotel-booking-P04-P12c-Java
         run: mvn -B -f P04/pom.xml test
+
       - name: Test modular application
         working-directory: hotel-booking-P04-P12c-Java
         run: mvn -B test
+
       - name: Validate Docker Compose
         working-directory: hotel-booking-P04-P12c-Java
         run: docker compose config --quiet
+
+      - name: Upload restored source portfolio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: P04-P12c-Java-Portfolio
+          path: |
+            /tmp/p04-p12c/P04-P12c-Java.tar.xz
+            hotel-booking-P04-P12c-Java/
+          if-no-files-found: warn
+          retention-days: 30
